@@ -13,6 +13,16 @@ separately (currently `1.2.0`) and changes additively.
 
 - **Heredoc and script-write-then-execute classification, rebased from #361.** `bash <<EOF` and `python <<PY` heredocs now classify as cradles, and a script body written by the agent is classified before hashing so `rule_script_write_then_execute` can fire on write-then-run (#345, #347). Corpus: 112 cases, 61 expected firings, 0 missed / 0 false positives.
 
+### Fixed
+
+- **Provider keys are scrubbed during optional capture.** Both the hook and
+  recorder scrub values that match the OpenRouter, Groq, Replicate, Perplexity
+  and xAI key formats in the DLP pack.
+- **Interrupted canary operations are recoverable.** Planting records the
+  recovery state before changing the target. Removal checks the target bytes
+  before restoring it. Unreadable optional canary state leaves the bundled
+  DLP rules available.
+
 ## [0.17.0] - 2026-11-26
 
 Second community release in two days: five more provider key DLP rules and the
@@ -22,9 +32,9 @@ opt-in canary honeytoken command, both from bounty contributors. Benchmark:
 ### Added
 
 - **Opt-in local honeytokens (`agentmetry canary`).** Plant a decoy credential (a fake
-  AWS profile or a canary line in a project `.env`); its value becomes a critical DLP
-  rule, so reading it is a finding at the tool boundary. Local only, never overwrites a
-  real credential, values never enter the trail, and `remove` restores the file exactly
+  AWS profile or a canary line in a project `.env`). The literal value can trigger
+  a critical DLP finding when it appears in observed tool input. See the
+  [canary documentation](docs/canary.md) for capture and recovery behavior
   (#293, #491, @im02-crypto).
 - **DLP rules for five more provider key formats.** `openrouter_api_key`
   (`sk-or-v1-…`), `groq_api_key`, `replicate_api_token` (`r8_…`),
